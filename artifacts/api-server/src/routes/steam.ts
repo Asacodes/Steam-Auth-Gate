@@ -7,7 +7,8 @@ import {
   VerifySteamAccountResponse,
   GetVerifiedAccountsResponse,
 } from "@workspace/api-zod";
-import { db, steamVerificationsTable } from "@workspace/db";
+import { db, steamVerificationsTable, blockedAccountsTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 import { Resend } from "resend";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -101,6 +102,15 @@ async function fetchSteamBans(steamId: string, logger?: { info: (obj: object, ms
   }
 }
 
+async function isBlocked(steamId: string): Promise<string | null> {
+  const [row] = await db
+    .select()
+    .from(blockedAccountsTable)
+    .where(eq(blockedAccountsTable.steamId, steamId))
+    .limit(1);
+  return row ? row.reason : null;
+}
+
 async function fetchSteamProfile(steamId: string) {
   const apiKey = process.env.STEAM_API_KEY;
   if (!apiKey) {
@@ -174,13 +184,19 @@ router.get("/auth/callback", async (req, res) => {
       return;
     }
 
-    const [profile, banStatus] = await Promise.all([
+    const [profile, banStatus, blockReason] = await Promise.all([
       fetchSteamProfile(steamId),
       fetchSteamBans(steamId, req.log),
+      isBlocked(steamId),
     ]);
 
     if (!profile) {
       res.status(400).json({ error: "Could not fetch Steam profile" });
+      return;
+    }
+
+    if (blockReason) {
+      res.status(403).json({ error: `This Steam account is blocked: ${blockReason}` });
       return;
     }
 
@@ -201,13 +217,19 @@ router.get("/profile/:steamId", async (req, res) => {
   try {
     const { steamId } = req.params;
 
-    const [profile, banStatus] = await Promise.all([
+    const [profile, banStatus, blockReason] = await Promise.all([
       fetchSteamProfile(steamId),
       fetchSteamBans(steamId, req.log),
+      isBlocked(steamId),
     ]);
 
     if (!profile) {
       res.status(404).json({ error: "Steam profile not found" });
+      return;
+    }
+
+    if (blockReason) {
+      res.status(403).json({ error: `This Steam account is blocked: ${blockReason}` });
       return;
     }
 
@@ -352,6 +374,49 @@ router.get("/verified", async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "Get verified accounts error");
     res.status(400).json({ error: "Failed to fetch verified accounts" });
+  }
+});
+
+router.get("/blocked", async (req, res) => {
+  try {
+    const rows = await db.select().from(blockedAccountsTable).orderBy(blockedAccountsTable.blockedAt);
+    res.json(rows);
+  } catch (err) {
+    req.log.error({ err }, "Get blocked accounts error");
+    res.status(500).json({ error: "Failed to fetch blocked accounts" });
+  }
+});
+
+router.post("/block", async (req, res) => {
+  try {
+    const { steamId, reason } = req.body;
+    if (!steamId || typeof steamId !== "string") {
+      res.status(400).json({ error: "steamId is required" });
+      return;
+    }
+    const [row] = await db
+      .insert(blockedAccountsTable)
+      .values({ steamId, reason: reason || "manual block" })
+      .onConflictDoUpdate({
+        target: blockedAccountsTable.steamId,
+        set: { reason: reason || "manual block" },
+      })
+      .returning();
+    res.json(row);
+  } catch (err) {
+    req.log.error({ err }, "Block account error");
+    res.status(500).json({ error: "Failed to block account" });
+  }
+});
+
+router.delete("/block/:steamId", async (req, res) => {
+  try {
+    const { steamId } = req.params;
+    await db.delete(blockedAccountsTable).where(eq(blockedAccountsTable.steamId, steamId));
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Unblock account error");
+    res.status(500).json({ error: "Failed to unblock account" });
   }
 });
 

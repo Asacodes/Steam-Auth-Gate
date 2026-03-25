@@ -18,3 +18,4 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./steam_verifications";
+export * from "./blocked_accounts";
