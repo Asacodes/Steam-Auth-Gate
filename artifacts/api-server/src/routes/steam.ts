@@ -377,7 +377,7 @@ router.post("/livechat", async (req, res) => {
       res.status(503).json({ error: "Email service not configured" });
       return;
     }
-    const { message, name, steamId } = req.body;
+    const { message, name, email, steamId } = req.body;
     if (!message || typeof message !== "string" || !message.trim()) {
       res.status(400).json({ error: "Message is required" });
       return;
@@ -390,18 +390,21 @@ router.post("/livechat", async (req, res) => {
         <hr style="border:none;border-top:1px solid #2a3f5f;margin:20px 0;" />
         <table style="width:100%;border-collapse:collapse;">
           ${name ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;width:120px;">Name</td><td style="padding:8px 0;color:#fff;font-size:14px;">${name}</td></tr>` : ""}
+          ${email ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Email</td><td style="padding:8px 0;color:#4c9be8;font-size:14px;"><a href="mailto:${email}" style="color:#4c9be8;">${email}</a></td></tr>` : ""}
           ${steamId ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Steam ID</td><td style="padding:8px 0;color:#fff;font-size:14px;font-family:monospace;">${steamId}</td></tr>` : ""}
           <tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Time</td><td style="padding:8px 0;color:#fff;font-size:14px;">${new Date().toISOString()}</td></tr>
         </table>
         <div style="margin-top:20px;background:#2a3f5f;border-radius:8px;padding:16px;">
           <p style="margin:0;color:#c6d4df;font-size:15px;line-height:1.6;white-space:pre-wrap;">${message.trim()}</p>
         </div>
+        ${email ? `<p style="margin-top:16px;font-size:12px;color:#8ba3b8;">Reply directly to this email to respond to ${name || "the user"}.</p>` : ""}
       </div>
     `;
 
     await resend.emails.send({
       from: "onboarding@resend.dev",
       to: NOTIFY_EMAIL,
+      ...(email ? { replyTo: email } : {}),
       subject: `Live Chat${name ? ` — ${name}` : ""}${steamId ? ` (${steamId})` : ""}`,
       html,
     });

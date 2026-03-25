@@ -22,6 +22,7 @@ export function LiveChat() {
   ]);
   const [input, setInput] = useState("");
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [steamId, setSteamId] = useState("");
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState<"info" | "chat">("info");
@@ -56,7 +57,7 @@ export function LiveChat() {
       const res = await fetch("/api/steam/livechat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, name: name.trim(), steamId: steamId.trim() || undefined }),
+        body: JSON.stringify({ message: text, name: name.trim(), email: email.trim() || undefined, steamId: steamId.trim() || undefined }),
       });
 
       if (res.ok) {
@@ -147,6 +148,13 @@ export function LiveChat() {
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleStartChat()}
                 placeholder="Your name (required)"
+                className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-[#8ba3b8] text-sm focus:outline-none focus:border-[#4c9be8]/50"
+              />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email (optional, for reply)"
                 className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-[#8ba3b8] text-sm focus:outline-none focus:border-[#4c9be8]/50"
               />
               <input
