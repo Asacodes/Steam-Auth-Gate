@@ -17,7 +17,8 @@ function getSteamReturnUrl(req: { headers: { host?: string; "x-forwarded-proto"?
   const host = process.env.REPLIT_DEV_DOMAIN
     ? `https://${process.env.REPLIT_DEV_DOMAIN}`
     : `https://${req.headers.host}`;
-  return `${host}/api/steam/auth/callback`;
+  // Return to the frontend root — the React app detects openid params and calls /api/steam/auth/callback itself
+  return `${host}/`;
 }
 
 function buildSteamOpenIdParams(returnTo: string): URLSearchParams {
@@ -108,9 +109,24 @@ async function fetchSteamProfile(steamId: string) {
   };
 }
 
+function flattenQuery(obj: Record<string, unknown>, prefix = ""): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+      Object.assign(result, flattenQuery(value as Record<string, unknown>, fullKey));
+    } else if (typeof value === "string") {
+      result[fullKey] = value;
+    }
+  }
+  return result;
+}
+
 router.get("/auth/callback", async (req, res) => {
   try {
-    const query = req.query as Record<string, string>;
+    // Express with qs parses "openid.claimed_id" as nested { openid: { claimed_id } }
+    // We flatten it back to "openid.claimed_id" format for Steam verification
+    const query = flattenQuery(req.query as Record<string, unknown>);
     const steamId = await verifySteamOpenId(query);
 
     if (!steamId) {
