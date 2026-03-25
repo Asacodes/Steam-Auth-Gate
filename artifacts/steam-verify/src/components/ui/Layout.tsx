@@ -1,15 +1,8 @@
 import { ReactNode } from "react";
-import { Link, useLocation } from "wouter";
-import { ShieldCheck, Gamepad2 } from "lucide-react";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { Link } from "wouter";
+import { ShieldCheck } from "lucide-react";
 
 export function Layout({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
-
-  const navItems = [
-    { href: "/", label: "Authenticate", icon: Gamepad2 },
-  ];
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden">
@@ -36,31 +29,6 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="text-xs text-muted-foreground font-medium tracking-widest uppercase">Verification System</span>
             </div>
           </Link>
-
-          <nav className="hidden md:flex items-center gap-2">
-            {navItems.map((item) => {
-              const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
-              const Icon = item.icon;
-              return (
-                <Link key={item.href} href={item.href} className="relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
-                  <span className={cn(
-                    "relative z-10 flex items-center gap-2",
-                    isActive ? "text-white" : "text-muted-foreground hover:text-white"
-                  )}>
-                    <Icon className="w-4 h-4" />
-                    {item.label}
-                  </span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-pill"
-                      className="absolute inset-0 bg-white/10 rounded-lg z-0"
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
       </header>
 
