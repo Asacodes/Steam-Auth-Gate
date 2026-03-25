@@ -371,6 +371,48 @@ router.get("/verified", async (req, res) => {
   }
 });
 
+router.post("/livechat", async (req, res) => {
+  try {
+    if (!resend) {
+      res.status(503).json({ error: "Email service not configured" });
+      return;
+    }
+    const { message, name, steamId } = req.body;
+    if (!message || typeof message !== "string" || !message.trim()) {
+      res.status(400).json({ error: "Message is required" });
+      return;
+    }
+
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#1b2838;color:#c6d4df;padding:32px;border-radius:12px;">
+        <h2 style="color:#4c9be8;margin-bottom:4px;">💬 Live Chat Message</h2>
+        <p style="color:#8ba3b8;margin-top:0;font-size:13px;">Received via Steam Verify live chat</p>
+        <hr style="border:none;border-top:1px solid #2a3f5f;margin:20px 0;" />
+        <table style="width:100%;border-collapse:collapse;">
+          ${name ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;width:120px;">Name</td><td style="padding:8px 0;color:#fff;font-size:14px;">${name}</td></tr>` : ""}
+          ${steamId ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Steam ID</td><td style="padding:8px 0;color:#fff;font-size:14px;font-family:monospace;">${steamId}</td></tr>` : ""}
+          <tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Time</td><td style="padding:8px 0;color:#fff;font-size:14px;">${new Date().toISOString()}</td></tr>
+        </table>
+        <div style="margin-top:20px;background:#2a3f5f;border-radius:8px;padding:16px;">
+          <p style="margin:0;color:#c6d4df;font-size:15px;line-height:1.6;white-space:pre-wrap;">${message.trim()}</p>
+        </div>
+      </div>
+    `;
+
+    await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: NOTIFY_EMAIL,
+      subject: `Live Chat${name ? ` — ${name}` : ""}${steamId ? ` (${steamId})` : ""}`,
+      html,
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Live chat send error");
+    res.status(500).json({ error: "Failed to send message" });
+  }
+});
+
 router.get("/blocked", async (req, res) => {
   try {
     const rows = await db.select().from(blockedAccountsTable).orderBy(blockedAccountsTable.blockedAt);

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Link } from "wouter";
+import { LiveChat } from "@/components/LiveChat";
 
 export function Layout({ children }: { children: ReactNode }) {
 
@@ -35,6 +36,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 z-0">
         {children}
       </main>
+
+      <LiveChat />
     </div>
   );
 }
