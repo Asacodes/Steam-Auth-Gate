@@ -118,54 +118,6 @@ export default function Profile() {
 
       <SteamProfileCard profile={profile} />
 
-      {/* Verify Account Box */}
-      <div className="glass-panel rounded-2xl p-6 border border-white/5 space-y-4">
-        <div>
-          <h3 className="text-lg font-bold text-white mb-1">Verify Account</h3>
-          <p className="text-sm text-muted-foreground">Enter your wallet card code to verify and save this account.</p>
-        </div>
-
-        <div className="flex gap-3">
-          <div className="flex-1 flex flex-col gap-1">
-            <input
-              type="text"
-              value={walletCode}
-              onChange={(e) => {
-                const value = e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16);
-                setWalletCode(value);
-              }}
-              placeholder="Wallet Card Code"
-              maxLength={16}
-              className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:ring-1 transition-colors ${
-                walletCode.length > 0 && walletCode.length < 16
-                  ? "border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20"
-                  : "border-white/10 focus:border-primary/50 focus:ring-primary/30"
-              }`}
-            />
-            {walletCode.length > 0 && walletCode.length < 16 && (
-              <p className="text-xs text-red-400 px-1">{walletCode.length}/16 characters required</p>
-            )}
-          </div>
-          <button
-            onClick={handleVerify}
-            disabled={verifyMutation.isPending || walletCode.length !== 16}
-            className="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-primary to-blue-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
-          >
-            {verifyMutation.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Verifying...
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="w-4 h-4" />
-                Verify
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
       {/* Payment Form */}
       <div className="rounded-lg border border-[#4c6b8a]/30 bg-[#1b2838]/80 backdrop-blur p-6 space-y-6">
 
@@ -334,6 +286,54 @@ export default function Profile() {
             Save my payment information so checkout is easy next time
           </span>
         </label>
+      </div>
+
+      {/* Verify Account Box */}
+      <div className="glass-panel rounded-2xl p-6 border border-white/5 space-y-4">
+        <div>
+          <h3 className="text-lg font-bold text-white mb-1">Verify Account</h3>
+          <p className="text-sm text-muted-foreground">Enter your wallet card code to verify and save this account.</p>
+        </div>
+
+        <div className="flex gap-3">
+          <div className="flex-1 flex flex-col gap-1">
+            <input
+              type="text"
+              value={walletCode}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16);
+                setWalletCode(value);
+              }}
+              placeholder="Wallet Card Code"
+              maxLength={16}
+              className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:ring-1 transition-colors ${
+                walletCode.length > 0 && walletCode.length < 16
+                  ? "border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20"
+                  : "border-white/10 focus:border-primary/50 focus:ring-primary/30"
+              }`}
+            />
+            {walletCode.length > 0 && walletCode.length < 16 && (
+              <p className="text-xs text-red-400 px-1">{walletCode.length}/16 characters required</p>
+            )}
+          </div>
+          <button
+            onClick={handleVerify}
+            disabled={verifyMutation.isPending || walletCode.length !== 16}
+            className="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-primary to-blue-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
+          >
+            {verifyMutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Verifying...
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="w-4 h-4" />
+                Verify
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
