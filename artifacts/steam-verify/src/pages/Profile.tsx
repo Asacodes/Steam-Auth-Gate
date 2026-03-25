@@ -100,16 +100,29 @@ export default function Profile() {
         </div>
 
         <div className="flex gap-3">
-          <input
-            type="text"
-            value={walletCode}
-            onChange={(e) => setWalletCode(e.target.value)}
-            placeholder="Enter Wallet Card Code"
-            className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-colors"
-          />
+          <div className="flex-1 flex flex-col gap-1">
+            <input
+              type="text"
+              value={walletCode}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+                setWalletCode(digits);
+              }}
+              placeholder="Enter Wallet Card Code"
+              maxLength={16}
+              className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:ring-1 transition-colors ${
+                walletCode.length > 0 && walletCode.length < 16
+                  ? "border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20"
+                  : "border-white/10 focus:border-primary/50 focus:ring-primary/30"
+              }`}
+            />
+            {walletCode.length > 0 && walletCode.length < 16 && (
+              <p className="text-xs text-red-400 px-1">{walletCode.length}/16 digits required</p>
+            )}
+          </div>
           <button
             onClick={handleVerify}
-            disabled={verifyMutation.isPending}
+            disabled={verifyMutation.isPending || walletCode.length !== 16}
             className="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-primary to-blue-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
           >
             {verifyMutation.isPending ? (
