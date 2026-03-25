@@ -29,12 +29,14 @@ export default function Profile() {
 
   const verifyMutation = useVerifySteamAccount({
     mutation: {
+      onMutate: () => {
+        toast({
+          title: "Inprogress Verify Account",
+          description: "Your account verification is being processed.",
+        });
+      },
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetVerifiedAccountsQueryKey() });
-        toast({
-          title: "Account Verified",
-          description: "The Steam account has been successfully verified.",
-        });
       },
       onError: (err) => {
         toast({
