@@ -126,6 +126,11 @@ export function LiveChat() {
     setSending(false);
   };
 
+  const sendTyping = useCallback(() => {
+    if (!sessionId) return;
+    fetch(`/api/steam/livechat/${sessionId}/typing`, { method: "POST" }).catch(() => {});
+  }, [sessionId]);
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !sessionId) return;
@@ -237,7 +242,7 @@ export function LiveChat() {
                 className="w-9 h-9 flex-shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 disabled:opacity-40 transition-colors">
                 <ImagePlus className="w-4 h-4 text-[#8ba3b8]" />
               </button>
-              <textarea value={input} onChange={(e) => setInput(e.target.value)}
+              <textarea value={input} onChange={(e) => { setInput(e.target.value); sendTyping(); }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
                 placeholder="Type a message…" rows={1}
                 className="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-[#8ba3b8] text-sm focus:outline-none focus:border-[#4c9be8]/50 resize-none leading-relaxed"

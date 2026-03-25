@@ -53,6 +53,7 @@ export default function AdminReply() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -63,6 +64,7 @@ export default function AdminReply() {
       const data = await res.json();
       setSession(data.session);
       setMessages(data.messages);
+      setIsTyping(!!data.isTyping);
     } catch { setError("Failed to load chat."); }
   };
 
@@ -161,6 +163,16 @@ export default function AdminReply() {
               </span>
             </div>
           ))}
+          {isTyping && (
+            <div className="flex items-end gap-2">
+              <div className="px-4 py-2 rounded-2xl rounded-bl-sm bg-white/10 text-[#8ba3b8] text-sm flex gap-1 items-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8ba3b8] animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8ba3b8] animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8ba3b8] animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
+              <span className="text-[10px] text-[#8ba3b8] mb-1">{session?.name} is typing…</span>
+            </div>
+          )}
           <div ref={bottomRef} />
         </div>
 

@@ -16,6 +16,8 @@ const NOTIFY_EMAIL = "endercreepend12@gmail.com";
 
 const router: IRouter = Router();
 
+const typingTimestamps = new Map<string, number>();
+
 const STEAM_OPENID_URL = "https://steamcommunity.com/openid/login";
 
 function getSteamReturnUrl(req: { headers: { host?: string; "x-forwarded-proto"?: string } }): string {
@@ -481,6 +483,12 @@ router.post("/livechat/:sessionId/reply", async (req, res) => {
 });
 
 // Get session info (for admin reply page)
+router.post("/livechat/:sessionId/typing", (req, res) => {
+  const { sessionId } = req.params;
+  typingTimestamps.set(sessionId, Date.now());
+  res.json({ ok: true });
+});
+
 router.get("/livechat/:sessionId", async (req, res) => {
   try {
     const { sessionId } = req.params;
@@ -492,7 +500,9 @@ router.get("/livechat/:sessionId", async (req, res) => {
       .from(chatMessagesTable)
       .where(eq(chatMessagesTable.sessionId, sessionId))
       .orderBy(asc(chatMessagesTable.createdAt));
-    res.json({ session: { id: session.id, name: session.name, email: session.email, steamId: session.steamId, createdAt: session.createdAt }, messages });
+    const lastTyped = typingTimestamps.get(sessionId) ?? 0;
+    const isTyping = Date.now() - lastTyped < 4000;
+    res.json({ session: { id: session.id, name: session.name, email: session.email, steamId: session.steamId, createdAt: session.createdAt }, messages, isTyping });
   } catch (err) {
     req.log.error({ err }, "Get session error");
     res.status(500).json({ error: "Failed to get session" });
