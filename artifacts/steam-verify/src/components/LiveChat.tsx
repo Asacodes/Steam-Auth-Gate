@@ -1,5 +1,16 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { MessageCircle, X, Send, Loader2 } from "lucide-react";
+import { X, Send, Loader2 } from "lucide-react";
+
+function SteamIcon({ className }: { className?: string }) {
+  return (
+    <img
+      src="https://store.steampowered.com/favicon.ico"
+      alt="Steam"
+      className={className}
+      style={{ objectFit: "contain" }}
+    />
+  );
+}
 
 interface ChatMessage {
   id: string;
@@ -103,7 +114,7 @@ export function LiveChat() {
         className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#4c9be8] to-blue-600 shadow-xl shadow-blue-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform duration-200"
         aria-label="Live chat"
       >
-        {open ? <X className="w-6 h-6 text-white" /> : <MessageCircle className="w-6 h-6 text-white" />}
+        {open ? <X className="w-6 h-6 text-white" /> : <SteamIcon className="w-7 h-7" />}
         {hasUnread && (
           <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-[#1b2838]" />
         )}
@@ -115,8 +126,8 @@ export function LiveChat() {
 
           {/* Header */}
           <div className="bg-gradient-to-r from-[#1b2838] to-[#1e3a5f] px-4 py-3 flex items-center gap-3 border-b border-white/10">
-            <div className="w-9 h-9 rounded-full bg-[#4c9be8]/20 flex items-center justify-center">
-              <MessageCircle className="w-5 h-5 text-[#4c9be8]" />
+            <div className="w-9 h-9 rounded-full bg-[#4c9be8]/20 flex items-center justify-center overflow-hidden">
+              <SteamIcon className="w-6 h-6" />
             </div>
             <div>
               <p className="text-white text-sm font-semibold leading-none">Steam Support</p>

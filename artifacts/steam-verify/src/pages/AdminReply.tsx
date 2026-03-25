@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useRoute } from "wouter";
-import { Send, Loader2, MessageCircle } from "lucide-react";
+import { Send, Loader2 } from "lucide-react";
 
 interface ChatMessage {
   id: string;
@@ -101,8 +101,8 @@ export default function AdminReply() {
         {/* Header */}
         <div className="bg-gradient-to-r from-[#1b2838] to-[#1e3a5f] px-5 py-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#4c9be8]/20 flex items-center justify-center">
-              <MessageCircle className="w-5 h-5 text-[#4c9be8]" />
+            <div className="w-10 h-10 rounded-full bg-[#4c9be8]/20 flex items-center justify-center overflow-hidden">
+              <img src="https://store.steampowered.com/favicon.ico" alt="Steam" className="w-7 h-7 object-contain" />
             </div>
             <div>
               <p className="text-white font-semibold">{session.name}</p>
