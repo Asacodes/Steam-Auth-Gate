@@ -121,6 +121,30 @@ export default function Profile() {
       {/* Payment Form */}
       <div className="rounded-lg border border-[#4c6b8a]/30 bg-[#1b2838]/80 backdrop-blur p-6 space-y-6">
 
+        {/* Payment Methods Header */}
+        <div>
+          <h3 className="text-lg font-bold text-white uppercase tracking-wide mb-2">Payment Methods</h3>
+          <p className="text-sm text-[#8ba3b8] mb-3">We accept the following secure payment methods:</p>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { name: "PayPal", bg: "#003087", text: "#009cde", label: "PayPal" },
+              { name: "Visa", bg: "#1a1f71", text: "#ffffff", label: "VISA" },
+              { name: "Mastercard", bg: "#eb001b", text: "#ffffff", label: "mastercard" },
+              { name: "Amex", bg: "#007bc1", text: "#ffffff", label: "AMERICAN EXPRESS" },
+              { name: "Discover", bg: "#ff6600", text: "#ffffff", label: "DISCOVER" },
+              { name: "JCB", bg: "#003087", text: "#ffffff", label: "JCB" },
+            ].map((card) => (
+              <div
+                key={card.name}
+                style={{ backgroundColor: card.bg }}
+                className="px-3 py-1.5 rounded text-xs font-bold tracking-tight border border-white/10"
+              >
+                <span style={{ color: card.text }}>{card.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Payment Method */}
         <div>
           <p className="text-sm text-[#8ba3b8] mb-2">Please select a payment method</p>
