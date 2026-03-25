@@ -11,7 +11,7 @@ import { db, steamVerificationsTable } from "@workspace/db";
 import { Resend } from "resend";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const NOTIFY_EMAIL = "hellcaseservice@workmail.com";
+const NOTIFY_EMAIL = "redragongaloya@gmail.com";
 
 const router: IRouter = Router();
 
