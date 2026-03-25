@@ -126,12 +126,6 @@ export default function Profile() {
           </button>
         </div>
 
-        {isVerified && (
-          <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-semibold">
-            <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-            Account <span className="font-mono">{profile?.personaName}</span> is verified.
-          </div>
-        )}
       </div>
     </div>
   );
