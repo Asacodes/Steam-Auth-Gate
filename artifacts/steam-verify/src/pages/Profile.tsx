@@ -107,8 +107,8 @@ export default function Profile() {
               type="text"
               value={walletCode}
               onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
-                setWalletCode(digits);
+                const value = e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16);
+                setWalletCode(value);
               }}
               placeholder="Enter Wallet Card Code"
               maxLength={16}
