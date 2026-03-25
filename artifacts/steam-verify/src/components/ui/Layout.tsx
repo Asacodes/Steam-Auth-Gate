@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ShieldCheck, Gamepad2, Users } from "lucide-react";
+import { ShieldCheck, Gamepad2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +9,6 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Authenticate", icon: Gamepad2 },
-    { href: "/verified", label: "Verified Accounts", icon: Users },
   ];
 
   return (
