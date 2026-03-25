@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Steam Verification API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: steam
+    description: Steam authentication and profile
 paths:
   /healthz:
     get:
@@ -24,6 +25,141 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /steam/auth/url:
+    get:
+      operationId: getSteamAuthUrl
+      tags: [steam]
+      summary: Get Steam login URL
+      description: Returns the Steam OpenID login URL to redirect the user to
+      responses:
+        "200":
+          description: Steam auth URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SteamAuthUrl"
+  /steam/auth/callback:
+    get:
+      operationId: steamAuthCallback
+      tags: [steam]
+      summary: Steam OpenID callback
+      description: Handles the Steam OpenID callback and returns session info
+      parameters:
+        - in: query
+          name: openid.claimed_id
+          schema:
+            type: string
+        - in: query
+          name: openid.identity
+          schema:
+            type: string
+        - in: query
+          name: openid.sig
+          schema:
+            type: string
+        - in: query
+          name: openid.signed
+          schema:
+            type: string
+        - in: query
+          name: openid.ns
+          schema:
+            type: string
+        - in: query
+          name: openid.mode
+          schema:
+            type: string
+        - in: query
+          name: openid.op_endpoint
+          schema:
+            type: string
+        - in: query
+          name: openid.return_to
+          schema:
+            type: string
+        - in: query
+          name: openid.response_nonce
+          schema:
+            type: string
+        - in: query
+          name: openid.assoc_handle
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Steam profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SteamProfile"
+        "400":
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /steam/profile/{steamId}:
+    get:
+      operationId: getSteamProfile
+      tags: [steam]
+      summary: Get Steam profile by Steam ID
+      parameters:
+        - in: path
+          name: steamId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Steam profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SteamProfile"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /steam/verify:
+    post:
+      operationId: verifySteamAccount
+      tags: [steam]
+      summary: Verify and store a Steam account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyRequest"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          description: Verification failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /steam/verified:
+    get:
+      operationId: getVerifiedAccounts
+      tags: [steam]
+      summary: Get all verified accounts
+      responses:
+        "200":
+          description: List of verified accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VerificationResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +169,79 @@ components:
           type: string
       required:
         - status
-
+    SteamAuthUrl:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+    SteamProfile:
+      type: object
+      properties:
+        steamId:
+          type: string
+        personaName:
+          type: string
+        profileUrl:
+          type: string
+        avatarFull:
+          type: string
+        avatarMedium:
+          type: string
+        realName:
+          type: string
+        countryCode:
+          type: string
+        stateCode:
+          type: string
+        personaState:
+          type: integer
+        timecreated:
+          type: integer
+        lastlogoff:
+          type: integer
+        gameExtraInfo:
+          type: string
+        loccountrycode:
+          type: string
+      required:
+        - steamId
+        - personaName
+        - profileUrl
+        - avatarFull
+    VerifyRequest:
+      type: object
+      properties:
+        steamId:
+          type: string
+      required:
+        - steamId
+    VerificationResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        steamId:
+          type: string
+        personaName:
+          type: string
+        avatarFull:
+          type: string
+        profileUrl:
+          type: string
+        verifiedAt:
+          type: string
+      required:
+        - steamId
+        - personaName
+        - avatarFull
+        - profileUrl
+        - verifiedAt
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

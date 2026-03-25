@@ -1,0 +1,16 @@
+packages:
+  "framer-motion": "For stunning page transitions, micro-interactions, and staggering card reveals"
+  "date-fns": "For formatting account creation and last seen dates"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes without style conflicts"
+  "@workspace/api-client-react": "Workspace API client"
+
+images:
+  - path: "artifacts/steam-verify/public/images/steam-bg.png"
+    description: "Dark, moody gaming background with subtle deep blue glowing accents, abstract tech or steam-like particles, very high quality, 4k, dark mode aesthetic"
+    aspect_ratio: "16:9"
+
+notes:
+  - OpenID callback parameters are extracted from window.location.search
+  - Authentication flow redirects the user to Steam, then Steam redirects back to the app root with openid query params
+  - The API client from @workspace/api-client-react is used for all data fetching

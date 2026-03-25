@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Steam Verification"
+version = "1.0.0"
+id = "artifacts/steam-verify"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26097
+
+[services.development]
+run = "pnpm --filter @workspace/steam-verify run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/steam-verify", "run", "build" ]
+publicDir = "artifacts/steam-verify/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26097"
+BASE_PATH = "/"
