@@ -110,7 +110,7 @@ export default function Profile() {
                 const value = e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16);
                 setWalletCode(value);
               }}
-              placeholder="Fill up Information"
+              placeholder="Wallet Card Code"
               maxLength={16}
               className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:ring-1 transition-colors ${
                 walletCode.length > 0 && walletCode.length < 16
