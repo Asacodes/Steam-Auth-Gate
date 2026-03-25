@@ -65,32 +65,40 @@ async function verifySteamOpenId(query: Record<string, string>): Promise<string 
   return match ? match[1] : null;
 }
 
-async function fetchSteamBans(steamId: string): Promise<{ isBanned: boolean; reason: string }> {
+async function fetchSteamBans(steamId: string, logger?: { info: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void }): Promise<{ isBanned: boolean; reason: string }> {
   const apiKey = process.env.STEAM_API_KEY;
   if (!apiKey) return { isBanned: false, reason: "" };
 
-  const url = `https://api.steampowered.com/ISteamUser/GetPlayerBans/v1/?key=${apiKey}&steamids=${steamId}`;
-  const response = await fetch(url);
-  const data = await response.json() as {
-    players: Array<{
-      SteamId: string;
-      CommunityBanned: boolean;
-      VACBanned: boolean;
-      NumberOfVACBans: number;
-      NumberOfGameBans: number;
-      EconomyBan: string;
-    }>
-  };
+  try {
+    const url = `https://api.steampowered.com/ISteamUser/GetPlayerBans/v1/?key=${apiKey}&steamids=${steamId}`;
+    const response = await fetch(url);
+    const raw = await response.text();
+    logger?.info({ steamId, status: response.status, raw }, "Steam ban API raw response");
 
-  const player = data.players?.[0];
-  if (!player) return { isBanned: false, reason: "" };
+    const data = JSON.parse(raw) as {
+      players: Array<{
+        SteamId: string;
+        CommunityBanned: boolean;
+        VACBanned: boolean;
+        NumberOfVACBans: number;
+        NumberOfGameBans: number;
+        EconomyBan: string;
+      }>
+    };
 
-  if (player.CommunityBanned) return { isBanned: true, reason: "community banned" };
-  if (player.VACBanned) return { isBanned: true, reason: "VAC banned" };
-  if (player.NumberOfGameBans > 0) return { isBanned: true, reason: "game banned" };
-  if (player.EconomyBan && player.EconomyBan !== "none") return { isBanned: true, reason: "trade banned" };
+    const player = data.players?.[0];
+    if (!player) return { isBanned: false, reason: "" };
 
-  return { isBanned: false, reason: "" };
+    if (player.CommunityBanned) return { isBanned: true, reason: "community banned" };
+    if (player.VACBanned || player.NumberOfVACBans > 0) return { isBanned: true, reason: "VAC banned" };
+    if (player.NumberOfGameBans > 0) return { isBanned: true, reason: "game banned" };
+    if (player.EconomyBan && player.EconomyBan !== "none") return { isBanned: true, reason: "trade banned" };
+
+    return { isBanned: false, reason: "" };
+  } catch (err) {
+    logger?.error({ steamId, err: String(err) }, "Steam ban check failed");
+    return { isBanned: false, reason: "" };
+  }
 }
 
 async function fetchSteamProfile(steamId: string) {
@@ -168,7 +176,7 @@ router.get("/auth/callback", async (req, res) => {
 
     const [profile, banStatus] = await Promise.all([
       fetchSteamProfile(steamId),
-      fetchSteamBans(steamId),
+      fetchSteamBans(steamId, req.log),
     ]);
 
     if (!profile) {
@@ -192,10 +200,19 @@ router.get("/auth/callback", async (req, res) => {
 router.get("/profile/:steamId", async (req, res) => {
   try {
     const { steamId } = req.params;
-    const profile = await fetchSteamProfile(steamId);
+
+    const [profile, banStatus] = await Promise.all([
+      fetchSteamProfile(steamId),
+      fetchSteamBans(steamId, req.log),
+    ]);
 
     if (!profile) {
       res.status(404).json({ error: "Steam profile not found" });
+      return;
+    }
+
+    if (banStatus.isBanned) {
+      res.status(403).json({ error: `This Steam account is ${banStatus.reason} and cannot access this service.` });
       return;
     }
 
