@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import { Link } from "wouter";
-import { ShieldCheck } from "lucide-react";
 
 export function Layout({ children }: { children: ReactNode }) {
 
@@ -19,14 +18,15 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-steam-nav/80 backdrop-blur-lg shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group cursor-pointer">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20 group-hover:shadow-primary/40 transition-all duration-300 group-hover:scale-105">
-              <ShieldCheck className="w-6 h-6 text-primary-foreground" />
-            </div>
+            <img
+              src="https://store.steampowered.com/favicon.ico"
+              alt="Steam"
+              className="w-10 h-10 rounded-xl object-contain"
+            />
             <div>
-              <h1 className="text-xl font-display font-bold text-white group-hover:text-primary transition-colors leading-none tracking-wide">
-                Steam<span className="text-primary font-black">Guard</span>
+              <h1 className="text-sm font-display font-medium text-white group-hover:text-[#4c9be8] transition-colors leading-none tracking-wide">
+                steamcommunity.com
               </h1>
-              <span className="text-xs text-muted-foreground font-medium tracking-widest uppercase">Verification System</span>
             </div>
           </Link>
         </div>
