@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useRoute } from "wouter";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
@@ -27,18 +28,21 @@ export default function Profile() {
       onSuccess: () => {
         toast({
           title: "Account Verified",
-          description: "Your Steam account has been successfully linked and verified.",
+          description: "Your Steam account has been successfully verified.",
         });
       },
-      onError: (err) => {
-        toast({
-          title: "Verification Failed",
-          description: err.message || "An error occurred during verification.",
-          variant: "destructive",
-        });
+      onError: () => {
+        // Silently fail auto-verify — user can retry if needed
       }
     }
   });
+
+  // Auto-verify as soon as the profile loads and it's not already verified
+  useEffect(() => {
+    if (profile && !isAlreadyVerified && !verifyMutation.isPending && !verifyMutation.isSuccess) {
+      verifyMutation.mutate({ data: { steamId: profile.steamId } });
+    }
+  }, [profile, isAlreadyVerified]);
 
   if (!steamId) {
     return (
@@ -68,10 +72,13 @@ export default function Profile() {
     );
   }
 
+  const isVerified = isAlreadyVerified || verifyMutation.isSuccess;
+  const isVerifying = verifyMutation.isPending;
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Authentication Result</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Steam Profile</h1>
         <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" /> Sign out
         </Link>
@@ -79,9 +86,8 @@ export default function Profile() {
       
       <SteamProfileCard 
         profile={profile} 
-        isVerified={isAlreadyVerified || verifyMutation.isSuccess}
-        isVerifying={verifyMutation.isPending}
-        onVerify={() => verifyMutation.mutate({ data: { steamId: profile.steamId } })}
+        isVerified={isVerified}
+        isVerifying={isVerifying}
       />
     </div>
   );

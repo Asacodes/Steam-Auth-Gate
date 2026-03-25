@@ -5,12 +5,11 @@ import { formatSteamDate, getPersonaStateText, cn } from "@/lib/utils";
 
 interface SteamProfileCardProps {
   profile: SteamProfile;
-  onVerify?: () => void;
   isVerifying?: boolean;
   isVerified?: boolean;
 }
 
-export function SteamProfileCard({ profile, onVerify, isVerifying, isVerified }: SteamProfileCardProps) {
+export function SteamProfileCard({ profile, isVerifying, isVerified }: SteamProfileCardProps) {
   const status = getPersonaStateText(profile.personaState);
   const isPlaying = !!profile.gameExtraInfo;
 
@@ -68,29 +67,11 @@ export function SteamProfileCard({ profile, onVerify, isVerifying, isVerified }:
               )}
             </div>
             
-            {onVerify && !isVerified && (
-              <button
-                onClick={onVerify}
-                disabled={isVerifying}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm
-                  bg-gradient-to-r from-primary to-blue-500 
-                  text-primary-foreground shadow-lg shadow-primary/20
-                  hover:shadow-primary/40 hover:-translate-y-0.5
-                  active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed
-                  transition-all duration-200 flex items-center justify-center gap-2"
-              >
-                {isVerifying ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                    Verifying...
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="w-4 h-4" />
-                    Verify Account
-                  </>
-                )}
-              </button>
+            {isVerifying && !isVerified && (
+              <div className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm bg-primary/10 text-primary border border-primary/20 flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                Verifying...
+              </div>
             )}
 
             {isVerified && (
