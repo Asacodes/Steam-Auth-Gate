@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { X, Send, Loader2 } from "lucide-react";
+import { X, Send, Loader2, ImagePlus } from "lucide-react";
 
 function SteamIcon({ className }: { className?: string }) {
   return (
@@ -9,6 +9,27 @@ function SteamIcon({ className }: { className?: string }) {
       className={className}
       style={{ objectFit: "contain" }}
     />
+  );
+}
+
+function renderMessage(text: string) {
+  if (text.startsWith("[img]")) {
+    const src = text.slice(5);
+    return <img src={src} alt="screenshot" className="max-w-full rounded-xl mt-1 cursor-pointer" onClick={() => window.open(src, "_blank")} />;
+  }
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        urlRegex.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer"
+            className="underline text-blue-300 break-all hover:text-blue-200">{part}</a>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
   );
 }
 
@@ -37,6 +58,7 @@ export function LiveChat() {
   const [sessionId, setSessionId] = useState<string | null>(() => sessionStorage.getItem(SESSION_KEY));
   const bottomRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const scrollBottom = () => bottomRef.current?.scrollIntoView({ behavior: "smooth" });
 
@@ -88,10 +110,10 @@ export function LiveChat() {
     setSending(false);
   };
 
-  const sendMessage = async () => {
-    const text = input.trim();
+  const sendMessage = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
     if (!text || sending || !sessionId) return;
-    setInput("");
+    if (!overrideText) setInput("");
     setSending(true);
     try {
       await fetch(`/api/steam/livechat/${sessionId}/message`, {
@@ -102,6 +124,18 @@ export function LiveChat() {
       await pollMessages(sessionId);
     } catch {}
     setSending(false);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !sessionId) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result as string;
+      sendMessage(`[img]${base64}`);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const hasUnread = !open && messages.some((m) => m.sender === "support");
@@ -157,7 +191,7 @@ export function LiveChat() {
                       ? "bg-[#4c9be8] text-white rounded-br-sm"
                       : "bg-white/10 text-[#c6d4df] rounded-bl-sm"
                   }`}>
-                    {msg.message}
+                    {renderMessage(msg.message)}
                   </div>
                   <span className="text-[10px] text-[#8ba3b8] mt-1 px-1">{fmt(msg.createdAt)}</span>
                 </div>
@@ -197,12 +231,18 @@ export function LiveChat() {
           {/* Chat input */}
           {step === "chat" && (
             <div className="bg-[#1e2d3d] border-t border-white/10 px-3 py-3 flex gap-2 items-end">
+              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+              <button onClick={() => fileRef.current?.click()} disabled={sending}
+                title="Send screenshot"
+                className="w-9 h-9 flex-shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 disabled:opacity-40 transition-colors">
+                <ImagePlus className="w-4 h-4 text-[#8ba3b8]" />
+              </button>
               <textarea value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
                 placeholder="Type a message…" rows={1}
                 className="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-[#8ba3b8] text-sm focus:outline-none focus:border-[#4c9be8]/50 resize-none leading-relaxed"
                 style={{ maxHeight: "80px", overflowY: "auto" }} />
-              <button onClick={sendMessage} disabled={!input.trim() || sending}
+              <button onClick={() => sendMessage()} disabled={!input.trim() || sending}
                 className="w-9 h-9 flex-shrink-0 rounded-xl bg-[#4c9be8] flex items-center justify-center hover:bg-[#3d8bd8] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                 <Send className="w-4 h-4 text-white" />
               </button>

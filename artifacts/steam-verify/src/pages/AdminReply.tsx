@@ -1,6 +1,27 @@
 import { useState, useEffect, useRef } from "react";
 import { useRoute } from "wouter";
-import { Send, Loader2 } from "lucide-react";
+import { Send, Loader2, ImagePlus } from "lucide-react";
+
+function renderMessage(text: string) {
+  if (text.startsWith("[img]")) {
+    const src = text.slice(5);
+    return <img src={src} alt="screenshot" className="max-w-full rounded-xl mt-1 cursor-pointer" onClick={() => window.open(src, "_blank")} />;
+  }
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        urlRegex.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer"
+            className="underline text-blue-300 break-all hover:text-blue-200">{part}</a>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
 
 interface ChatMessage {
   id: string;
@@ -33,6 +54,7 @@ export default function AdminReply() {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
     try {
@@ -53,8 +75,8 @@ export default function AdminReply() {
     return () => clearInterval(interval);
   }, [sessionId, token]);
 
-  const sendReply = async () => {
-    const text = input.trim();
+  const sendReply = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
     if (!text || sending) return;
     setSending(true);
     try {
@@ -64,7 +86,7 @@ export default function AdminReply() {
         body: JSON.stringify({ message: text, token }),
       });
       if (res.ok) {
-        setInput("");
+        if (!overrideText) setInput("");
         setSent(true);
         setTimeout(() => setSent(false), 3000);
         await load();
@@ -73,6 +95,15 @@ export default function AdminReply() {
       }
     } catch { setError("Network error."); }
     setSending(false);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => sendReply(`[img]${reader.result as string}`);
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   if (error) {
@@ -123,7 +154,7 @@ export default function AdminReply() {
                   ? "bg-[#4c9be8] text-white rounded-br-sm"
                   : "bg-white/10 text-[#c6d4df] rounded-bl-sm"
               }`}>
-                {msg.message}
+                {renderMessage(msg.message)}
               </div>
               <span className="text-[10px] text-[#8ba3b8] mt-1 px-1">
                 {msg.sender === "support" ? "You · " : `${session.name} · `}{fmt(msg.createdAt)}
@@ -135,6 +166,11 @@ export default function AdminReply() {
 
         {/* Input */}
         <div className="bg-[#1e2d3d] border-t border-white/10 px-4 py-3 flex gap-2 items-end">
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+          <button onClick={() => fileRef.current?.click()} disabled={sending} title="Send screenshot"
+            className="w-10 h-10 flex-shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 disabled:opacity-40 transition-colors">
+            <ImagePlus className="w-5 h-5 text-[#8ba3b8]" />
+          </button>
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -144,7 +180,7 @@ export default function AdminReply() {
             className="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-[#8ba3b8] text-sm focus:outline-none focus:border-[#4c9be8]/50 resize-none"
           />
           <button
-            onClick={sendReply}
+            onClick={() => sendReply()}
             disabled={!input.trim() || sending}
             className="h-10 px-4 rounded-xl bg-[#4c9be8] text-white text-sm font-semibold flex items-center gap-2 hover:bg-[#3d8bd8] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
