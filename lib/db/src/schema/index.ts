@@ -19,3 +19,4 @@
 
 export * from "./steam_verifications";
 export * from "./blocked_accounts";
+export * from "./chat";

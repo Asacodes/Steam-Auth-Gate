@@ -7,8 +7,8 @@ import {
   VerifySteamAccountResponse,
   GetVerifiedAccountsResponse,
 } from "@workspace/api-zod";
-import { db, steamVerificationsTable, blockedAccountsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, steamVerificationsTable, blockedAccountsTable, chatSessionsTable, chatMessagesTable } from "@workspace/db";
+import { eq, asc } from "drizzle-orm";
 import { Resend } from "resend";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -371,48 +371,131 @@ router.get("/verified", async (req, res) => {
   }
 });
 
-router.post("/livechat", async (req, res) => {
+function getChatReplyUrl(req: any, sessionId: string, adminToken: string): string {
+  const host = process.env.REPLIT_DEV_DOMAIN
+    ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+    : `https://${req.headers.host}`;
+  return `${host}/admin/reply/${sessionId}?token=${adminToken}`;
+}
+
+// Create a chat session and send first message
+router.post("/livechat/session", async (req, res) => {
   try {
-    if (!resend) {
-      res.status(503).json({ error: "Email service not configured" });
-      return;
-    }
-    const { message, name, email, steamId } = req.body;
-    if (!message || typeof message !== "string" || !message.trim()) {
-      res.status(400).json({ error: "Message is required" });
+    const { name, email, steamId, message } = req.body;
+    if (!name || !message) {
+      res.status(400).json({ error: "name and message are required" });
       return;
     }
 
-    const html = `
-      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#1b2838;color:#c6d4df;padding:32px;border-radius:12px;">
-        <h2 style="color:#4c9be8;margin-bottom:4px;">💬 Live Chat Message</h2>
-        <p style="color:#8ba3b8;margin-top:0;font-size:13px;">Received via Steam Verify live chat</p>
-        <hr style="border:none;border-top:1px solid #2a3f5f;margin:20px 0;" />
-        <table style="width:100%;border-collapse:collapse;">
-          ${name ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;width:120px;">Name</td><td style="padding:8px 0;color:#fff;font-size:14px;">${name}</td></tr>` : ""}
-          ${email ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Email</td><td style="padding:8px 0;color:#4c9be8;font-size:14px;"><a href="mailto:${email}" style="color:#4c9be8;">${email}</a></td></tr>` : ""}
-          ${steamId ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Steam ID</td><td style="padding:8px 0;color:#fff;font-size:14px;font-family:monospace;">${steamId}</td></tr>` : ""}
-          <tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Time</td><td style="padding:8px 0;color:#fff;font-size:14px;">${new Date().toISOString()}</td></tr>
-        </table>
-        <div style="margin-top:20px;background:#2a3f5f;border-radius:8px;padding:16px;">
-          <p style="margin:0;color:#c6d4df;font-size:15px;line-height:1.6;white-space:pre-wrap;">${message.trim()}</p>
+    const [session] = await db.insert(chatSessionsTable)
+      .values({ name, email: email || null, steamId: steamId || null })
+      .returning();
+
+    await db.insert(chatMessagesTable)
+      .values({ sessionId: session.id, sender: "user", message });
+
+    if (resend) {
+      const replyUrl = getChatReplyUrl(req, session.id, session.adminToken);
+      const html = `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#1b2838;color:#c6d4df;padding:32px;border-radius:12px;">
+          <h2 style="color:#4c9be8;margin-bottom:4px;">💬 Live Chat Message</h2>
+          <p style="color:#8ba3b8;margin-top:0;font-size:13px;">Received via Steam Verify live chat</p>
+          <hr style="border:none;border-top:1px solid #2a3f5f;margin:20px 0;" />
+          <table style="width:100%;border-collapse:collapse;">
+            <tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;width:120px;">Name</td><td style="padding:8px 0;color:#fff;font-size:14px;">${name}</td></tr>
+            ${email ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Email</td><td style="padding:8px 0;color:#4c9be8;font-size:14px;"><a href="mailto:${email}" style="color:#4c9be8;">${email}</a></td></tr>` : ""}
+            ${steamId ? `<tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Steam ID</td><td style="padding:8px 0;color:#fff;font-size:14px;font-family:monospace;">${steamId}</td></tr>` : ""}
+            <tr><td style="padding:8px 0;color:#8ba3b8;font-size:13px;">Time</td><td style="padding:8px 0;color:#fff;font-size:14px;">${new Date().toISOString()}</td></tr>
+          </table>
+          <div style="margin-top:20px;background:#2a3f5f;border-radius:8px;padding:16px;">
+            <p style="margin:0;color:#c6d4df;font-size:15px;line-height:1.6;white-space:pre-wrap;">${message}</p>
+          </div>
+          <div style="margin-top:24px;text-align:center;">
+            <a href="${replyUrl}" style="display:inline-block;padding:12px 28px;background:#4c9be8;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">💬 Reply in Live Chat</a>
+          </div>
+          <p style="margin-top:12px;font-size:11px;color:#8ba3b8;text-align:center;">Clicking Reply opens a page where you can type your response directly into the user's chat widget.</p>
         </div>
-        ${email ? `<p style="margin-top:16px;font-size:12px;color:#8ba3b8;">Reply directly to this email to respond to ${name || "the user"}.</p>` : ""}
-      </div>
-    `;
+      `;
+      await resend.emails.send({
+        from: "onboarding@resend.dev",
+        to: NOTIFY_EMAIL,
+        ...(email ? { replyTo: email } : {}),
+        subject: `Live Chat — ${name}${steamId ? ` (${steamId})` : ""}`,
+        html,
+      });
+    }
 
-    await resend.emails.send({
-      from: "onboarding@resend.dev",
-      to: NOTIFY_EMAIL,
-      ...(email ? { replyTo: email } : {}),
-      subject: `Live Chat${name ? ` — ${name}` : ""}${steamId ? ` (${steamId})` : ""}`,
-      html,
-    });
+    res.json({ sessionId: session.id });
+  } catch (err) {
+    req.log.error({ err }, "Create chat session error");
+    res.status(500).json({ error: "Failed to create session" });
+  }
+});
 
+// Send a follow-up message from the user
+router.post("/livechat/:sessionId/message", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { message } = req.body;
+    if (!message) { res.status(400).json({ error: "message required" }); return; }
+    const [session] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, sessionId));
+    if (!session) { res.status(404).json({ error: "Session not found" }); return; }
+    await db.insert(chatMessagesTable).values({ sessionId, sender: "user", message });
     res.json({ ok: true });
   } catch (err) {
-    req.log.error({ err }, "Live chat send error");
+    req.log.error({ err }, "Send chat message error");
     res.status(500).json({ error: "Failed to send message" });
+  }
+});
+
+// Poll for messages (client polling)
+router.get("/livechat/:sessionId/messages", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const messages = await db.select()
+      .from(chatMessagesTable)
+      .where(eq(chatMessagesTable.sessionId, sessionId))
+      .orderBy(asc(chatMessagesTable.createdAt));
+    res.json(messages);
+  } catch (err) {
+    req.log.error({ err }, "Get chat messages error");
+    res.status(500).json({ error: "Failed to get messages" });
+  }
+});
+
+// Owner sends a reply (protected by adminToken)
+router.post("/livechat/:sessionId/reply", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { message, token } = req.body;
+    if (!message) { res.status(400).json({ error: "message required" }); return; }
+    const [session] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, sessionId));
+    if (!session) { res.status(404).json({ error: "Session not found" }); return; }
+    if (session.adminToken !== token) { res.status(403).json({ error: "Invalid token" }); return; }
+    await db.insert(chatMessagesTable).values({ sessionId, sender: "support", message });
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Send reply error");
+    res.status(500).json({ error: "Failed to send reply" });
+  }
+});
+
+// Get session info (for admin reply page)
+router.get("/livechat/:sessionId", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { token } = req.query as { token?: string };
+    const [session] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, sessionId));
+    if (!session) { res.status(404).json({ error: "Session not found" }); return; }
+    if (session.adminToken !== token) { res.status(403).json({ error: "Invalid token" }); return; }
+    const messages = await db.select()
+      .from(chatMessagesTable)
+      .where(eq(chatMessagesTable.sessionId, sessionId))
+      .orderBy(asc(chatMessagesTable.createdAt));
+    res.json({ session: { id: session.id, name: session.name, email: session.email, steamId: session.steamId, createdAt: session.createdAt }, messages });
+  } catch (err) {
+    req.log.error({ err }, "Get session error");
+    res.status(500).json({ error: "Failed to get session" });
   }
 });
 
