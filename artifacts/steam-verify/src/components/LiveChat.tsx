@@ -145,15 +145,22 @@ export function LiveChat() {
               </div>
             )}
             {messages.map((msg) => (
-              <div key={msg.id} className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}>
-                <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
-                  msg.sender === "user"
-                    ? "bg-[#4c9be8] text-white rounded-br-sm"
-                    : "bg-white/10 text-[#c6d4df] rounded-bl-sm"
-                }`}>
-                  {msg.message}
+              <div key={msg.id} className={`flex ${msg.sender === "user" ? "flex-col items-end" : "flex-row items-end gap-2"}`}>
+                {msg.sender === "support" && (
+                  <div className="w-7 h-7 rounded-full bg-[#4c9be8]/20 flex items-center justify-center flex-shrink-0 overflow-hidden mb-4">
+                    <SteamIcon className="w-5 h-5" />
+                  </div>
+                )}
+                <div className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}>
+                  <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                    msg.sender === "user"
+                      ? "bg-[#4c9be8] text-white rounded-br-sm"
+                      : "bg-white/10 text-[#c6d4df] rounded-bl-sm"
+                  }`}>
+                    {msg.message}
+                  </div>
+                  <span className="text-[10px] text-[#8ba3b8] mt-1 px-1">{fmt(msg.createdAt)}</span>
                 </div>
-                <span className="text-[10px] text-[#8ba3b8] mt-1 px-1">{fmt(msg.createdAt)}</span>
               </div>
             ))}
             {sending && step === "chat" && (
