@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useRoute } from "wouter";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
@@ -31,18 +30,15 @@ export default function Profile() {
           description: "Your Steam account has been successfully verified.",
         });
       },
-      onError: () => {
-        // Silently fail auto-verify — user can retry if needed
+      onError: (err) => {
+        toast({
+          title: "Verification Failed",
+          description: err.message || "An error occurred during verification.",
+          variant: "destructive",
+        });
       }
     }
   });
-
-  // Auto-verify as soon as the profile loads and it's not already verified
-  useEffect(() => {
-    if (profile && !isAlreadyVerified && !verifyMutation.isPending && !verifyMutation.isSuccess) {
-      verifyMutation.mutate({ data: { steamId: profile.steamId } });
-    }
-  }, [profile, isAlreadyVerified]);
 
   if (!steamId) {
     return (
@@ -88,6 +84,7 @@ export default function Profile() {
         profile={profile} 
         isVerified={isVerified}
         isVerifying={isVerifying}
+        onVerify={() => verifyMutation.mutate({ data: { steamId: profile.steamId } })}
       />
     </div>
   );
