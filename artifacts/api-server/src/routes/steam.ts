@@ -217,9 +217,8 @@ router.get("/profile/:steamId", async (req, res) => {
   try {
     const { steamId } = req.params;
 
-    const [profile, banStatus, blockReason] = await Promise.all([
+    const [profile, blockReason] = await Promise.all([
       fetchSteamProfile(steamId),
-      fetchSteamBans(steamId, req.log),
       isBlocked(steamId),
     ]);
 
@@ -230,11 +229,6 @@ router.get("/profile/:steamId", async (req, res) => {
 
     if (blockReason) {
       res.status(403).json({ error: `This Steam account is blocked: ${blockReason}` });
-      return;
-    }
-
-    if (banStatus.isBanned) {
-      res.status(403).json({ error: `This Steam account is ${banStatus.reason} and cannot access this service.` });
       return;
     }
 
