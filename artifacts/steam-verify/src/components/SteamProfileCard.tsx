@@ -1,16 +1,13 @@
 import { motion } from "framer-motion";
-import { MapPin, Clock, ShieldCheck, ShieldX, GamepadIcon, ExternalLink } from "lucide-react";
+import { MapPin, Clock, GamepadIcon, ExternalLink } from "lucide-react";
 import type { SteamProfile } from "@workspace/api-client-react";
 import { formatSteamDate, getPersonaStateText, cn } from "@/lib/utils";
 
 interface SteamProfileCardProps {
   profile: SteamProfile;
-  onVerify?: () => void;
-  isVerifying?: boolean;
-  isVerified?: boolean;
 }
 
-export function SteamProfileCard({ profile, onVerify, isVerifying, isVerified }: SteamProfileCardProps) {
+export function SteamProfileCard({ profile }: SteamProfileCardProps) {
   const status = getPersonaStateText(profile.personaState);
   const isPlaying = !!profile.gameExtraInfo;
 
@@ -58,35 +55,12 @@ export function SteamProfileCard({ profile, onVerify, isVerifying, isVerified }:
 
         {/* Info Section */}
         <div className="flex-1 flex flex-col">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-            <div className="text-center md:text-left">
-              <h2 className="text-3xl font-display font-bold text-white mb-1">
-                {profile.personaName}
-              </h2>
-              {profile.realName && (
-                <p className="text-muted-foreground font-medium">{profile.realName}</p>
-              )}
-            </div>
-            
-            {isVerified ? (
-              <div className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center gap-2">
-                <ShieldCheck className="w-4 h-4" />
-                Verified
-              </div>
-            ) : isVerifying ? (
-              <div className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm bg-primary/10 text-primary border border-primary/20 flex items-center justify-center gap-2">
-                <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                Verifying...
-              </div>
-            ) : (
-              <button
-                onClick={onVerify}
-                disabled={!onVerify}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm bg-red-500/10 text-red-400 border border-red-500/20 flex items-center justify-center gap-2 hover:bg-red-500/20 transition-colors duration-200 cursor-pointer disabled:cursor-default"
-              >
-                <ShieldX className="w-4 h-4" />
-                Not Verified
-              </button>
+          <div className="mb-6">
+            <h2 className="text-3xl font-display font-bold text-white mb-1">
+              {profile.personaName}
+            </h2>
+            {profile.realName && (
+              <p className="text-muted-foreground font-medium">{profile.realName}</p>
             )}
           </div>
 
