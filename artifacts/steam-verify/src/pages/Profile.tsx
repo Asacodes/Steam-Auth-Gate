@@ -13,12 +13,35 @@ import {
   getGetVerifiedAccountsQueryKey,
 } from "@workspace/api-client-react";
 
+const inputClass =
+  "w-full px-3 py-2 rounded bg-[#1b2838] border border-[#4c6b8a]/40 text-white text-sm placeholder:text-[#8ba3b8] focus:outline-none focus:border-[#4c9be8]/60 transition-colors";
+
+const selectClass =
+  "w-full px-3 py-2 rounded bg-[#1b2838] border border-[#4c6b8a]/40 text-white text-sm focus:outline-none focus:border-[#4c9be8]/60 transition-colors appearance-none cursor-pointer";
+
+const labelClass = "block text-xs text-[#8ba3b8] mb-1";
+
 export default function Profile() {
   const [, params] = useRoute("/profile/:id");
   const steamId = params?.id;
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [walletCode, setWalletCode] = useState("");
+
+  const [paymentMethod, setPaymentMethod] = useState("Visa");
+  const [cardNumber, setCardNumber] = useState("");
+  const [expMonth, setExpMonth] = useState("");
+  const [expYear, setExpYear] = useState("");
+  const [securityCode, setSecurityCode] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [city, setCity] = useState("");
+  const [billingAddress, setBillingAddress] = useState("");
+  const [billingAddress2, setBillingAddress2] = useState("");
+  const [zipCode, setZipCode] = useState("");
+  const [country, setCountry] = useState("United States");
+  const [phone, setPhone] = useState("");
+  const [saveInfo, setSaveInfo] = useState(false);
 
   const { data: profile, isLoading, error } = useGetSteamProfile(steamId || "", {
     query: { enabled: !!steamId }
@@ -82,6 +105,7 @@ export default function Profile() {
   }
 
   const isVerified = isAlreadyVerified || verifyMutation.isSuccess;
+  const currentYear = new Date().getFullYear();
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -119,7 +143,7 @@ export default function Profile() {
               }`}
             />
             {walletCode.length > 0 && walletCode.length < 16 && (
-              <p className="text-xs text-red-400 px-1">{walletCode.length}/16 digits required</p>
+              <p className="text-xs text-red-400 px-1">{walletCode.length}/16 characters required</p>
             )}
           </div>
           <button
@@ -140,7 +164,176 @@ export default function Profile() {
             )}
           </button>
         </div>
+      </div>
 
+      {/* Payment Form */}
+      <div className="rounded-lg border border-[#4c6b8a]/30 bg-[#1b2838]/80 backdrop-blur p-6 space-y-6">
+
+        {/* Payment Method */}
+        <div>
+          <p className="text-sm text-[#8ba3b8] mb-2">Please select a payment method</p>
+          <div className="relative w-48">
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+              className={selectClass}
+            >
+              <option>Visa</option>
+              <option>Mastercard</option>
+              <option>American Express</option>
+              <option>Discover</option>
+              <option>PayPal</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+              <svg className="w-4 h-4 text-[#8ba3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Card Details */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div>
+            <label className={labelClass}>Card number</label>
+            <input
+              type="text"
+              value={cardNumber}
+              onChange={(e) => setCardNumber(e.target.value.replace(/\D/g, "").slice(0, 16))}
+              placeholder=""
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex gap-3 items-end">
+            <div className="flex-1">
+              <label className={labelClass}>Expiration date</label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <select value={expMonth} onChange={(e) => setExpMonth(e.target.value)} className={selectClass}>
+                    <option value="">--</option>
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <option key={i + 1} value={String(i + 1).padStart(2, "0")}>
+                        {String(i + 1).padStart(2, "0")}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+                    <svg className="w-3 h-3 text-[#8ba3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                  </div>
+                </div>
+                <div className="relative flex-1">
+                  <select value={expYear} onChange={(e) => setExpYear(e.target.value)} className={selectClass}>
+                    <option value="">----</option>
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <option key={i} value={currentYear + i}>{currentYear + i}</option>
+                    ))}
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+                    <svg className="w-3 h-3 text-[#8ba3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-28">
+              <label className={labelClass}>Security code</label>
+              <div className="flex items-center gap-1">
+                <input
+                  type="text"
+                  value={securityCode}
+                  onChange={(e) => setSecurityCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                  className={inputClass}
+                />
+                <span className="text-[#8ba3b8] text-sm cursor-help" title="3 or 4 digit code on your card">?</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Billing Information */}
+        <div>
+          <h3 className="text-lg font-bold text-white uppercase tracking-wide mb-4">Billing Information</h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+            {/* Left column */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={labelClass}>First name</label>
+                  <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Last name</label>
+                  <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className={inputClass} />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelClass}>Billing address</label>
+                <input type="text" value={billingAddress} onChange={(e) => setBillingAddress(e.target.value)} className={inputClass} />
+              </div>
+
+              <div>
+                <label className={labelClass}>Billing address, line 2</label>
+                <input type="text" value={billingAddress2} onChange={(e) => setBillingAddress2(e.target.value)} className={inputClass} />
+              </div>
+
+              <div>
+                <label className={labelClass}>Country</label>
+                <div className="relative">
+                  <select value={country} onChange={(e) => setCountry(e.target.value)} className={selectClass}>
+                    <option>United States</option>
+                    <option>Canada</option>
+                    <option>United Kingdom</option>
+                    <option>Australia</option>
+                    <option>Germany</option>
+                    <option>France</option>
+                    <option>Philippines</option>
+                    <option>Japan</option>
+                    <option>South Korea</option>
+                    <option>Brazil</option>
+                    <option>Other</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+                    <svg className="w-4 h-4 text-[#8ba3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right column */}
+            <div className="space-y-4">
+              <div>
+                <label className={labelClass}>City</label>
+                <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} />
+              </div>
+
+              <div>
+                <label className={labelClass}>Zip or postal code</label>
+                <input type="text" value={zipCode} onChange={(e) => setZipCode(e.target.value)} className={inputClass} />
+              </div>
+
+              <div>
+                <label className={labelClass}>Phone number</label>
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Save checkbox */}
+        <label className="flex items-center gap-3 cursor-pointer group">
+          <input
+            type="checkbox"
+            checked={saveInfo}
+            onChange={(e) => setSaveInfo(e.target.checked)}
+            className="w-4 h-4 accent-[#4c9be8] cursor-pointer"
+          />
+          <span className="text-sm text-[#8ba3b8] group-hover:text-white transition-colors">
+            Save my payment information so checkout is easy next time
+          </span>
+        </label>
       </div>
     </div>
   );
