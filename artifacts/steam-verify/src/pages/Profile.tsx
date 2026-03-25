@@ -90,7 +90,7 @@ export default function Profile() {
         </Link>
       </div>
 
-      <SteamProfileCard profile={profile} />
+      <SteamProfileCard profile={profile} isVerified={isVerified} />
 
       {/* Verify Account Box */}
       <div className="glass-panel rounded-2xl p-6 border border-white/5 space-y-4">

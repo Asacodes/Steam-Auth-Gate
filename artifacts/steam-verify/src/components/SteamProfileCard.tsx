@@ -1,13 +1,14 @@
 import { motion } from "framer-motion";
-import { MapPin, Clock, GamepadIcon, ExternalLink } from "lucide-react";
+import { MapPin, Clock, GamepadIcon, ExternalLink, ShieldCheck, ShieldX } from "lucide-react";
 import type { SteamProfile } from "@workspace/api-client-react";
 import { formatSteamDate, getPersonaStateText, cn } from "@/lib/utils";
 
 interface SteamProfileCardProps {
   profile: SteamProfile;
+  isVerified?: boolean;
 }
 
-export function SteamProfileCard({ profile }: SteamProfileCardProps) {
+export function SteamProfileCard({ profile, isVerified }: SteamProfileCardProps) {
   const status = getPersonaStateText(profile.personaState);
   const isPlaying = !!profile.gameExtraInfo;
 
@@ -41,7 +42,7 @@ export function SteamProfileCard({ profile }: SteamProfileCardProps) {
             )}
           </div>
           
-          <div className="w-full flex justify-center md:justify-start">
+          <div className="w-full flex flex-col items-center md:items-start gap-2">
             <span className={cn(
               "px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-2",
               status.color,
@@ -50,6 +51,18 @@ export function SteamProfileCard({ profile }: SteamProfileCardProps) {
               <span className={cn("w-1.5 h-1.5 rounded-full", isPlaying ? "bg-status-ingame" : "bg-current")} />
               {isPlaying ? "Playing Game" : status.text}
             </span>
+
+            {isVerified ? (
+              <span className="px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 text-emerald-400 bg-emerald-500/10 border-emerald-500/20">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Verified
+              </span>
+            ) : (
+              <span className="px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 text-red-400 bg-red-500/10 border-red-500/20">
+                <ShieldX className="w-3.5 h-3.5" />
+                Not Verified
+              </span>
+            )}
           </div>
         </div>
 
