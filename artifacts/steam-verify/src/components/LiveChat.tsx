@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { X, Send, Loader2, ImagePlus } from "lucide-react";
+import { X, Send, Loader2, ImagePlus, MessageCircle } from "lucide-react";
 
 function SteamIcon({ className }: { className?: string }) {
   return (
