@@ -107,7 +107,7 @@ export default function Profile() {
               setInputSteamId(e.target.value);
               verifyMutation.reset();
             }}
-            placeholder="Enter Steam ID 64 (e.g. 76561198xxxxxxxxx)"
+            placeholder="Enter Wallet Card Code"
             className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-colors"
           />
           <button
