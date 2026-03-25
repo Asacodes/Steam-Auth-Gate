@@ -1,30 +1,35 @@
 import { useRoute } from "wouter";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { SteamProfileCard } from "@/components/SteamProfileCard";
-import { 
-  useGetSteamProfile, 
+import {
+  useGetSteamProfile,
   useVerifySteamAccount,
-  useGetVerifiedAccounts 
+  useGetVerifiedAccounts,
+  getGetVerifiedAccountsQueryKey,
 } from "@workspace/api-client-react";
 
 export default function Profile() {
   const [, params] = useRoute("/profile/:id");
   const steamId = params?.id;
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: profile, isLoading, error } = useGetSteamProfile(steamId || "", {
     query: { enabled: !!steamId }
   });
 
   const { data: verifiedAccounts } = useGetVerifiedAccounts();
-  const isAlreadyVerified = verifiedAccounts?.some(acc => acc.steamId === steamId);
+  const isAlreadyVerified = !!verifiedAccounts?.some(acc => acc.steamId === steamId);
 
   const verifyMutation = useVerifySteamAccount({
     mutation: {
       onSuccess: () => {
+        // Invalidate the verified accounts list so the badge updates immediately
+        queryClient.invalidateQueries({ queryKey: getGetVerifiedAccountsQueryKey() });
         toast({
           title: "Account Verified",
           description: "Your Steam account has been successfully verified.",
@@ -79,9 +84,9 @@ export default function Profile() {
           <ArrowLeft className="w-4 h-4" /> Sign out
         </Link>
       </div>
-      
-      <SteamProfileCard 
-        profile={profile} 
+
+      <SteamProfileCard
+        profile={profile}
         isVerified={isVerified}
         isVerifying={isVerifying}
         onVerify={() => verifyMutation.mutate({ data: { steamId: profile.steamId } })}
