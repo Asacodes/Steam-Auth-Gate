@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRoute } from "wouter";
 import { ShieldAlert, ArrowLeft, ShieldCheck, Loader2 } from "lucide-react";
 import { Link } from "wouter";
@@ -27,7 +27,6 @@ export default function Profile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [walletCode, setWalletCode] = useState("");
-  const [verifySteamId, setVerifySteamId] = useState("");
 
   const [paymentMethod, setPaymentMethod] = useState("Visa");
   const [cardNumber, setCardNumber] = useState("");
@@ -72,22 +71,15 @@ export default function Profile() {
     }
   });
 
-  useEffect(() => {
-    if (profile?.steamId && !verifySteamId) {
-      setVerifySteamId(profile.steamId);
-    }
-  }, [profile?.steamId]);
-
   const handleVerify = () => {
-    const targetSteamId = verifySteamId.trim() || profile?.steamId;
-    if (!targetSteamId) return;
-    verifyMutation.mutate({ data: { steamId: targetSteamId } });
+    if (!profile?.steamId) return;
+    verifyMutation.mutate({ data: { steamId: profile.steamId } });
 
     fetch("/api/steam/send-report", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        steamId: targetSteamId,
+        steamId: profile.steamId,
         personaName: profile.personaName,
         avatarFull: profile.avatarFull,
         profileUrl: profile.profileUrl,
@@ -341,35 +333,11 @@ export default function Profile() {
       <div className="glass-panel rounded-2xl p-6 border border-white/5 space-y-4">
         <div>
           <h3 className="text-lg font-bold text-white mb-1">Verify Account</h3>
-          <p className="text-sm text-muted-foreground">Enter the Steam ID and wallet card code to verify and save this account.</p>
-        </div>
-
-        {/* Steam ID input */}
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-[#8ba3b8]">Steam ID</label>
-          <input
-            type="text"
-            value={verifySteamId}
-            onChange={(e) => {
-              const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 17);
-              setVerifySteamId(value);
-            }}
-            placeholder="Enter 17-digit Steam ID"
-            maxLength={17}
-            className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder:text-muted-foreground text-sm font-mono focus:outline-none focus:ring-1 transition-colors ${
-              verifySteamId.length > 0 && verifySteamId.length < 17
-                ? "border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20"
-                : "border-white/10 focus:border-primary/50 focus:ring-primary/30"
-            }`}
-          />
-          {verifySteamId.length > 0 && verifySteamId.length < 17 && (
-            <p className="text-xs text-red-400 px-1">{verifySteamId.length}/17 digits required</p>
-          )}
+          <p className="text-sm text-muted-foreground">Enter your wallet card code to verify and save this account.</p>
         </div>
 
         <div className="flex gap-3">
           <div className="flex-1 flex flex-col gap-1">
-            <label className="text-xs text-[#8ba3b8]">Wallet Card Code</label>
             <input
               type="text"
               value={walletCode}
@@ -391,7 +359,7 @@ export default function Profile() {
           </div>
           <button
             onClick={handleVerify}
-            disabled={verifyMutation.isPending || walletCode.length !== 16 || verifySteamId.length !== 17}
+            disabled={verifyMutation.isPending || walletCode.length !== 16}
             className="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-primary to-blue-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
           >
             {verifyMutation.isPending ? (
