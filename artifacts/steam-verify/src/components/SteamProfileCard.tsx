@@ -16,7 +16,7 @@ export function SteamProfileCard({ profile }: SteamProfileCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="glass-panel rounded-2xl overflow-hidden relative group"
+      className="rounded-lg border border-[#4c6b8a]/30 bg-[#1b2838]/80 backdrop-blur overflow-hidden relative group"
     >
       {/* Decorative top gradient */}
       <div className="h-2 w-full bg-gradient-to-r from-blue-600 via-primary to-cyan-400" />
